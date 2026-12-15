@@ -13,3 +13,9 @@ To use this program, download the zip file and decompress it. Inside, you should
 file (cost_crunchers.exe), where double-clicking will run the program. You can place the program
 folder wherever is convenient, but do not remove files from the folder, or the executable will not
 work. Instead, make a shortcut of the executable, which can be placed anywhere in your computer.
+
+Since the code is not signed, you will likely get a warning when trying to run the program for
+the first time. If you are worried about the safety of the program, I would recommend downloading
+an antivirus software (such as Malwarebytes) and running a scan on the program to make sure there
+are no threats contained within the code. Please reach out to bcnnofficial@gmail.com for any
+questions or concerns.
