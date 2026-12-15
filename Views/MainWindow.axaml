@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:cost_crunchers.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="cost_crunchers.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/bcnn.ico"
+        Title="Cost Crunchers">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <!--For more info, see https://www.youtube.com/watch?v=FSS6UdUy128&list=PLJYo8bcmfTDF6ROxC8QMVw9Zr_3Lx4Lgd&index=2-->
+    <!--SplitView is responsible for the sibebar menu/main content display-->
+    <DockPanel>
+        <Border BorderThickness="0,0,0,3"
+                BorderBrush="black"
+                DockPanel.Dock="Top">
+        <StackPanel Orientation="Horizontal"
+        VerticalAlignment="Bottom"
+        Background="#c2deff">
+            <TextBlock FontStretch="Condensed"
+                       FontWeight="Bold"
+                       FontSize="60">Cost</TextBlock>
+            <TextBlock FontStretch="Condensed"
+                       FontStyle="Italic"
+                       FontSize="60">Crunchers</TextBlock>
+            <TextBlock FontSize="15"
+                       FontStyle="Italic"
+                       Margin="3 7"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Bottom">a BCNN product</TextBlock>
+        </StackPanel>
+        </Border>
+        <SplitView IsPaneOpen="{Binding IsPaneOpen}"
+               OpenPaneLength="200"
+               CompactPaneLength="50"
+               DisplayMode="CompactInline"
+               Background="AliceBlue"
+               PaneBackground="#B2E3FF"> <!--Binding IsPaneOpen (bool) controls whether the sidebar is collapsed or not-->
+        <SplitView.Pane> <!--Everthing in here is in the "Pane" (sidebar) section of the Splitview-->
+            <StackPanel Spacing="5"
+                        Margin="5">
+                <Button Command="{Binding TriggerPaneCommand}"> <!--Button at top of sidebar triggers bound method which negates currents tate of IsPaneOpen-->
+                    <PathIcon Data="{StaticResource LineHorizontal3Regular}"></PathIcon>
+                </Button>
+                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedListItem}" Background="#B2E3FF">
+                    <!--Items (ObservableCollection<ListItemTemplate>) is a collection of class object ListItemTemplate
+                    SelectedListItem (ListItemTemplate) is a object holding data of the page the program is currently on-->
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="BorderBrush" Value="Black"/>
+                            <Setter Property="BorderThickness" Value="1,1,1,1"/>
+                            <Setter Property="Margin" Value="0,3,0,0"/>
+                            <Setter Property="Height" Value="40"/>
+                            <Setter Property="Background" Value="#CCECFF"/>
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ListItemTemplate}">
+                            <!--Loads the ListItemTemplate class so it pulls ListItemIcon (StreamGeometry) and Label (string
+                            data from the SelectedListItem object)-->
+                            <StackPanel Spacing="15" Orientation="Horizontal">
+                                <PathIcon Data="{Binding ListItemIcon}" Margin="-3" />
+                                <TextBlock VerticalAlignment="Center" Classes="TabChoice" Text="{Binding Label}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox> 
+            </StackPanel>
+        </SplitView.Pane>
+        <SplitView.Content>
+        <!--Everything here is the content right of the split view-->
+            <Border BorderBrush="Black"
+                    BorderThickness="2.5,0,0,0"
+                    Background = "AliceBlue">
+                <ScrollViewer HorizontalScrollBarVisibility="Visible">
+                    <TransitioningContentControl Content="{Binding CurrentPage}" />
+                    <!--CurrentPage (ViewModelBase, class) is the class with all the programming data for the
+                    current webpage. In other words, whatever ViewModelBase object is loaded in here is the
+                    page it's on and where it'll pull code and axaml from to generate content-->
+                </ScrollViewer>
+            </Border>
+        </SplitView.Content>
+    </SplitView>
+    </DockPanel>
+</Window>

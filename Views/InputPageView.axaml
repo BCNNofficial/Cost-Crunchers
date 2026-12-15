@@ -1,0 +1,448 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:cost_crunchers.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="vm:InputPageViewModel"
+             x:Class="cost_crunchers.Views.InputPageView">
+  <StackPanel Classes="TopPanel">
+    <!--Box for error messages to pop up if there is an issue with user inputs.-->
+    <Border IsVisible="{Binding ErrorMessageIsVisisble}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#AAAAAA" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="380">
+            <TextBlock Text="Warning" FontWeight="Bold" Foreground="#550000" FontSize="18"/>
+            <Button Command="{Binding DismissErrorCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding ErrorMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Where additional information displays if one of the info icons are clicked-->
+    <Border IsVisible="{Binding InfoMessageIsVisible}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#9D9BAD" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="355">
+            <TextBlock Text="Information" FontWeight="Bold" Foreground="#030055" FontSize="18"/>
+            <Button Command="{Binding DismissInfoCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding InfoMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--A selection on the ComboBox below must be made, which determines which data is made visible-->
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <Label Classes="TopChoice" Content="New input:"/>
+      <ComboBox Classes="TopChoice"
+                ItemsSource="{Binding InputChoices}"
+                SelectedItem="{Binding InputChoice}"
+                PlaceholderText="Select a choice..."/>
+    </StackPanel>
+    <!--StackPanel containing controls to add a new item (as compared to just a price point on a new item)-->
+    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding AddingNewItem}">
+      <!--Bound controls for inputting (in order) name, price, units per price point, purchase date,
+      purchase location, selecting a category, and uploading an image. StackPanel also contains button
+      for writing item data to csv-->
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <!--Controls for adding the name of a new item.-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Name:"/>
+          <TextBox Width="200" Text="{Binding NameInput}"
+                  PlaceholderText="Enter the item name..."/>
+          <!--You'll see these buttons a lot. Clicking them causes text at the top of the screen
+          to display about whatever input or button you were next to.-->
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="Items with the same purchase store must have unique names.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--Controls for adding the first price point of an item-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Price:"/>
+          <TextBox Width="70" Text="{Binding PriceInput}"
+                  PlaceholderText="X.XX"/>
+          <TextBlock Text="per"/>
+          <ComboBox ItemsSource="{Binding PriceTypes}"
+                    SelectedItem="{Binding PriceTypeInput}"
+                    PlaceholderText="Select a unit..."/>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="Only input a valid number format for the price. Currency symbols will appear in sections where price information of an item is displayed. Put the price per unit as it was purchased (for example, if a single container of the item was purchased, put per container. If the item is purchased by the pound, put price per lb).">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+        </StackPanel>
+        <!--Controls for adding purchase date of first price point-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Purchase Date:"/>
+          <CalendarDatePicker SelectedDate="{Binding PurchaseDateTimeInput}"
+                      Width="125" />
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="As you continue to use this program, and as the price of items changes, you will be able to add new price points for this item with new price and purchase date info. You can go to the Add new price points to existing item section to add new price points.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--Controls for adding where this item is purcahsed from-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Purchase Location:"/>
+          <ComboBox ItemsSource="{Binding StoresSaved}"
+                    SelectedItem="{Binding PurchaseLocationInput}"
+                    PlaceholderText="Select a store..."/>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="It is important to include where this item is purchased from, as multiple stores can sell the same item, and the price of that item may vary between stores. If you cannot find the store of purchase, go to the Add New Store section to update the list of stores available.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--Controls for adding the group of an item-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Group:" Width="80"/>
+          <ComboBox ItemsSource="{Binding Supergroups}"
+                    SelectedItem="{Binding SupergroupChoice}"/>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="Choose a group first to choose the category for the item. All categories have an associated group, and all items must belong to a category and group, as this is how users are able to select them in other sections of the program. If you need to add a new group or category, go to the Add New Category section.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--Controls for adding the category of an item. Only visible once group is chosen.-->
+        <StackPanel Orientation="Horizontal" Spacing="5"
+                    IsVisible="{Binding SupergroupChosen}">
+          <Label Content="Category:" Width="80"/>
+          <ComboBox ItemsSource="{Binding Categories}"
+                    SelectedItem="{Binding CategoryInput}"
+                    PlaceholderText="Select a category..."/>
+        </StackPanel>
+        <!--Control for loading an image to display for this item.-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Button Command="{Binding SaveImageCommand}">
+            Load an image
+          </Button>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="Click this button to choose an image you want to display alongside the item in certain contexts. Please make sure the image is of type .png, .jpg, .bmp, .ico, .gif, or .webp">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--The image will display here once one is loaded-->
+        <Image Source="{Binding TestImageSource}" Width="200" />
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Servings per"/>
+          <ComboBox ItemsSource="{Binding PriceTypes}"
+                  SelectedItem="{Binding PriceTypeInput}"
+                  PlaceholderText="Select a unit..."
+                  Width="120"/>
+          <TextBlock Text=":"/>
+          <TextBox Width="70" Text="{Binding ServingsPerUnitInput}"/>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="Even if you are not adding nutrition info, it is necessary that you add how many servings there are and the size of each serving, as cost of consumption and cost of recipes are calculated based on the number of servings used, as to avoid issues with unit conversions.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Serving size:"/>
+          <TextBox Width="60" Text="{Binding ServingSizeInput}"/>
+          <ComboBox ItemsSource="{Binding PriceTypes}"
+                    IsEditable="True"
+                    Text="{Binding ServingSizeUnitInput}"
+                    PlaceholderText="Select a choice..."/>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="You may either choose the serving size unit from the selection (which supports limited unit conversion) or type in your own servings size unit.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--This button will take all the inputted data and write it to items.csv in the .exe folder-->
+        <Button Classes="Write" Command="{Binding PrepareNewItemCommand}">
+          Add item
+        </Button>
+      </StackPanel>
+      <!--Contains all the controlls for inputting nutritional info for the item-->
+      <Border BorderBrush="Black"
+              BorderThickness="1.5"
+              MaxWidth="450"
+              MinHeight="30"
+              MaxHeight="400"
+              VerticalAlignment="Top">
+        <DockPanel>  
+          <StackPanel Orientation="Horizontal" 
+                      Spacing="10"
+                      Background="#DCECF5"
+                      DockPanel.Dock="Top">
+            <Label Content="Adding Nutritional Info?" VerticalAlignment="Center" />
+            <!--Checking the box below will make nutrition inputs visible and require an input.-->
+            <CheckBox IsChecked="{Binding AddingNutritionalInfo}"/>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                    CommandParameter="If you want to track your nutritional intake, check the box and add data for all fields. Only numeric inputs are allowed where relevant. If, when viewing a nutrition label for your item, some pieces of information can't be found (trans fat, cholesterol, etc.), you may assuem the value is zero.">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+          </StackPanel>
+          <!--All nutrition inputs can be found below-->
+          <Border BorderBrush="Black"
+                  BorderThickness="1.5"
+                  IsVisible="{Binding AddingNutritionalInfo}">
+            <ScrollViewer Background="#EBF1F6"
+                          IsVisible="{Binding AddingNutritionalInfo}">
+              <StackPanel Orientation="Vertical" Spacing="10" Margin="10"
+                          IsVisible="{Binding AddingNutritionalInfo}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Calories:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding CaloriesInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Total Fat:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding TotalFatInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Saturated Fat:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding SaturatedFatInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Trans Fat:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding TransFatInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Cholesterol:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding CholesterolInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Sodium:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding SodiumInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Total Carbohydrates: " Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding TotalCarbohydratesInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Dietary Fiber:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding DietaryFiberInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Total Sugars:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding TotalSugarsInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Added Sugars:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding AddedSugarsInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Protein:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding ProteinInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Vitamin D:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding VitaminDInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Calcium:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding CalciumInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Iron:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding IronInput}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Potassium:" Classes="Nutrition"/>
+                  <TextBox Width="120" Text="{Binding PotassiumInput}"/>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </Border>
+    </StackPanel>
+    <!--StackPanel containing controls to add a new price point to an existing item (makes item with same id and all info except for price and date)-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingNewPricePoint}">
+      <!--Control for choosing the group of an item first-->
+      <StackPanel Orientation="Horizontal" Spacing="5">
+        <Label Content="Group:" Width="100"/>
+        <ComboBox ItemsSource="{Binding Supergroups}"
+                  SelectedItem="{Binding SupergroupChoice}"
+                  PlaceholderText="Select a group..."/>
+        <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                CommandParameter="Select first your group, then category, then choose from the items within that category. If you cannot remember the group/category an item is in, go to the Read tab and search for your item by name, where you can find other information about it such as the category it is in.">
+          <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+        </Button>
+      </StackPanel>
+      <!--Controls for choosing the category. Visible once the group is selected.-->
+      <StackPanel Orientation="Horizontal" Spacing="5"
+                  IsVisible="{Binding SupergroupChosen}">
+        <Label Content="Category:" Width="100"/>
+        <ComboBox ItemsSource="{Binding Categories}"
+                  SelectedItem="{Binding CategoryChoice}"
+                  PlaceholderText="Select a category..."/>
+      </StackPanel>
+      <!--Controls for choosing the item. Visible once the category is selected.-->
+      <StackPanel Orientation="Horizontal" Spacing="5"
+                  IsVisible="{Binding CategoryChosen}">
+        <Label Content="Item:" Width="100"/>
+        <ComboBox ItemsSource="{Binding UniqueItemNames}"
+                  SelectedIndex="{Binding SelectedItemIndex}"
+                  PlaceholderText="Select an item..."/>
+      </StackPanel>
+      <!--Controls for adding a new price point. Visible only when an item to add price points to is selected.-->
+      <StackPanel Orientation="Vertical" Spacing="10" Margin="0,20,0,0"
+                  IsVisible="{Binding UniqueItemChosen}">
+        <!--Controls for adding a new price for the price point-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="New price:" Width="80"/>
+          <TextBox Width="120" Text="{Binding PriceInput}"/>
+          <TextBlock Text="per"/>
+          <TextBlock Text="{Binding PriceTypeInput}" FontWeight="Bold"/>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="Adding a new price point won't change the price point of the item, but add the pricec info to a list of times you bought the item, which can be viewed and analyzed in the Read tab. The most recent price point will always be displayed and used for calculations regarding the item.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+        <!--Controls for choosing the date of the new price point.-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Purchase Date" Width="80"/>
+          <CalendarDatePicker SelectedDate="{Binding PurchaseDateTimeInput}"/>
+        </StackPanel>
+        <!--Writes data as a new item with a non-unique id in items.csv-->
+        <Button Classes="Write" Command="{Binding PrepareNewPricePointCommand}">
+          Add price point
+        </Button>
+      </StackPanel>
+    </StackPanel>
+    <!--StackPanel containing controls to add a new category for items, which fills up a category combobox in the AddingNewItem section-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingNewCategory}">
+      <StackPanel Orientation="Horizontal" Spacing="20">
+        <!--ListBox where stores to choose from display-->
+        <Border BorderBrush="Black" BorderThickness="1.5">
+          <!--Add scrollview-->
+          <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Horizontal">
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Group" Width="150"/>
+              </Border>
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Category" Width="200"/>
+              </Border>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding CategoryObjects}"
+                    SelectedItem="{Binding SelectedCategory}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="0"/>
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:Category}">
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Supergroup}" Width="150" />
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Name}" Width="200" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <TextBlock Classes="MinorText" Width="260" >
+            Either select a group you want to add your new category into, or
+            type into the dropbox to create a new group. If you are making an
+            edit, leave fields blank that you don't want to be changed.
+          </TextBlock>
+          <!--Controls for inputting the name of the category to create-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Category name:" Width="140"/>
+            <TextBox Width="120" Text="{Binding CategoryInput}"/>
+          </StackPanel>
+          <!--Controls for inputting the name of the group the category belongs to. Allows for custom input.-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Group name:" Width="140"/>
+            <ComboBox ItemsSource="{Binding Supergroups}"
+                      IsEditable="true"
+                      Text="{Binding SupergroupInput}"
+                      Width="120"/>
+          </StackPanel>
+          <!--Writes data input for the category to a file called categories.csv in the .exe folder-->
+          <Button Classes="Write" Command="{Binding PrepareNewCategoryCommand}">
+            Add new category
+          </Button>
+          <Button Classes="Write" Command="{Binding EditCategoryCommand}">
+            Edit category
+          </Button>
+          <Button Classes="Write" Command="{Binding DeleteCategoryCommand}">
+            Delete category
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+    <!--StackPanel containing controls to add a new store, which fills up a store combobox in the AddingNewItems section-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingNewStore}">
+      <StackPanel Orientation="Horizontal" Spacing="20">
+        <!--Clickable display for all stores-->
+        <Border BorderBrush="Black" BorderThickness="1.5">
+          <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Horizontal">
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Store name" Width="100"/>
+              </Border>
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="City" Width="100"/>
+              </Border>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding StoreObjects}"
+                    SelectedItem="{Binding SelectedStore}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="0"/>
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:Store}">
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Name}" Width="100" />
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding City}" Width="100" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <TextBlock Classes="MinorText" Width="260" >
+            The store name is the only required field. In order to differentiate between
+            stores of the same name, the city name is appended to the store name when
+            saving the store. If you do not want this, do not include address information.
+            If there are multiple of the same store in a city, please add additional information
+            to the store's name.
+          </TextBlock>
+          <!--Adding store name (may be different from the saved store name. See textblock above)-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Store name:" Width="80"/>
+            <TextBox Width="120" Text="{Binding StoreNameInput}"/>
+          </StackPanel>
+          <!--Controls below for address information. City name may affect saved name-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="City:" Width="80"/>
+            <TextBox Width="120" Text="{Binding CityInput}"/>
+          </StackPanel>
+          <!--Takes name and address info and writes to a file called stores.csv in the .exe folder-->
+          <Button Classes="Write" Command="{Binding PrepareNewStoreCommand}">
+            Add new store
+          </Button>
+          <Button Classes="Write" Command="{Binding EditStoreCommand}">
+            Edit store
+          </Button>
+          <Button Classes="Write" Command="{Binding DeleteStoreCommand}">
+            Delete store
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

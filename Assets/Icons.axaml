@@ -1,0 +1,13 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style>
+        <Style.Resources>
+          <StreamGeometry x:Key="LineHorizontal3Regular">M10,10 L90,10 L90,26 L10,26 Z M10,42 L90,42 L90,58 L10,58 Z M10,74 L90,74 L90,90 L10,90 Z</StreamGeometry>
+          <StreamGeometry x:Key="HomeRegular">M10,90 L45,90 L45,70 L55,70 L55,90 L90,90 L90,40 L50,10 L10,40 Z</StreamGeometry>
+          <StreamGeometry x:Key="DataBarVerticalAddRegular">M10,90 L15,80 L75,20 C85,10 100,25 90,35 L20,85 Z M70,90 L80,90 L80,80 L90,80 L90,70 L80,70 L80,60 L70,60 L70,70 L60,70 L60,80 L70,80 L70,90 Z</StreamGeometry>
+          <StreamGeometry x:Key="EditRegular">M10,85 L40,55 A22,22 330 1 1 50,65 L12,90 Z</StreamGeometry>  
+          <StreamGeometry x:Key="BookRegular">M30,10 L30,26 L10,26 L10,42 L15,42 L15,58 L20,58 L20,74 L25,74 L25,90 L80,90 L80,74 L90,74 L90,58 L80,58 L80,42 L75,42 L75,26 L90,26 L90,10 Z</StreamGeometry>
+          <StreamGeometry x:Key="CalendarRegular">M10,90 L20,90 L20,10 L10,10 Z M90,90 L80,90 L80,10 L90,10 Z M20,90 L80,90 L80,80 L20,80 Z M20,10 L80,10 L80,20 L20,20 Z M36.67,80 L41.67,80 L41.67,20 L36.67,20 Z M58.33,20 L63.33,20 L63.33,80 L58.33,80 Z M80,36.67 L80,41.67 L20,41.67 L20,36.67 Z M20,58.33 L20,63.33 L80,63.33 L80,58.33 Z</StreamGeometry>
+        </Style.Resources>
+    </Style> 
+</Styles>

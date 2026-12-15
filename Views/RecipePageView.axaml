@@ -1,0 +1,761 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:cost_crunchers.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="vm:RecipePageViewModel"
+             x:Class="cost_crunchers.Views.RecipePageView">
+  <StackPanel Classes="TopPanel">
+    <!--Box for error messages to pop up if there is an issue with user inputs.-->
+    <Border IsVisible="{Binding ErrorMessageIsVisisble}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#AAAAAA" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="380">
+            <TextBlock Text="Warning" FontWeight="Bold" Foreground="#550000" FontSize="18"/>
+            <Button Command="{Binding DismissErrorCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding ErrorMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Where additional information displays if one of the info icons are clicked-->
+    <Border IsVisible="{Binding InfoMessageIsVisible}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#9D9BAD" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="355">
+            <TextBlock Text="Information" FontWeight="Bold" Foreground="#030055" FontSize="18"/>
+            <Button Command="{Binding DismissInfoCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding InfoMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Initial combobox for choosing if you want to add a new recipe or view existing recipes.
+    Choice will determine which StackPanel below becomes visible-->
+    <StackPanel Orientation="Horizontal" Spacing="5">
+      <Label Classes="TopChoice" Content="Choose an option:"/>
+      <ComboBox Classes="TopChoice"
+                ItemsSource="{Binding PurposeChoices}"
+                SelectedItem="{Binding PurposeChoice}"
+                PlaceholderText="Select an option..."/>
+    </StackPanel>
+    <!--Controls for adding a new reicpe-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingRecipe}">
+      <!--adding ingredients section-->
+      <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding AddingIngredients}">
+        <!--ListBox displays all the ingredients added for the recipe so far-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <Border BorderBrush="Black" BorderThickness="1.5">
+            <StackPanel Orientation="Vertical">
+              <StackPanel Orientation="Horizontal">
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Name" Width="80"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Amount" Width="120"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Servings used" Width="100"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Change nutrition?" Width="100" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+              <ListBox ItemsSource="{Binding IngredientsToAdd}"
+                      SelectedItem="{Binding SelectedIngredient}"
+                      Height="200">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:Ingredient}">
+                    <StackPanel Orientation="Horizontal">
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding Name}" Width="80" TextWrapping="Wrap"/>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Width="120">
+                          <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0:F2} {1}">
+                              <Binding Path="Amount"/>
+                              <Binding Path="Unit"/>
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding ServingsPerRecipe, StringFormat='{}{0:F1} servings'}" Width="100" />
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding !UseItemNutrition}" Width="100" />
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </Border>
+          <!--Controls for manipulating values in the ListBox (moving, editing, deleting ingredients)-->
+          <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding IngredientSelected}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Button Command="{Binding MoveIngredientUpCommand}">
+                Move up
+              </Button>
+              <Button Command="{Binding MoveIngredientDownCommand}">
+                Move down
+              </Button>
+              <Button Command="{Binding DeleteIngredientCommand}">
+                Delete
+              </Button>
+              <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                      CommandParameter="No changes are saved until the Add Recipe (or the Edit Recipe) button at the end of the section is pressed.">
+                <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+              </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Button Command="{Binding CustomNutritionEnableCommand}">
+                Change nutrition
+              </Button>
+              <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                      CommandParameter="This button is for when you want an item to count towards the total recipe cost, but you don't want to count the nutrition for the item. For example, you may need to buy a container of vegetable oil for fried fish, but you don't want the recipe to include the nutrition info for a full container, because most of it isn't making it into the fish. If you press this button, you can repalce the nutrition info with another item (1 tbsp of vegetable oil), input the nutrition manually, or ignore the item altogether.">
+                <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+        <!--controls for building the ingredient list for the recipe-->
+        <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding !AddingCustomNutritionalInfo}">
+          <TextBlock Classes="MinorText" Width="240"
+          Text="A recipe consists of ingredients and instructions. Start by adding the ingredients for your recipe, then click Next to move onto adding instructions"/>
+          <!--Choose the group first from the controls, then category, then item to add-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Group:"/>
+            <ComboBox ItemsSource="{Binding Supergroups}"
+                      SelectedItem="{Binding SupergroupChoice}"
+                      PlaceholderText="Choose a group..."/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding SupergroupChosen}">
+            <Label Content="Category:"/>
+            <ComboBox ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding CategoryChoice}"
+                      PlaceholderText="Choose a category..."/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding CategoryChosen}">
+            <Label Content="Item:"/>
+            <ComboBox ItemsSource="{Binding UniqueItemNames}"
+                      SelectedIndex="{Binding SelectedItemIndex}"
+                      PlaceholderText="Choose an item..."/>
+          </StackPanel>
+          <!--Control for adding the name of the ingredient (likely a more straightforward name than the Item)-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Name:"/>
+            <TextBox Width="120" Text="{Binding IngredientName}"/>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                      CommandParameter="Make sure none of your entries have the same name and amount of ingredient, or the controls won't work as expected. If you need to add two ingredients with the same item, specify what each is being used for in the name.">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+            
+          </StackPanel>
+          <!--Amount and unit of the ingredient used in the recipe-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Amount:"/>
+            <TextBox Width="80" Text="{Binding IngredientAmount}"/>
+            <ComboBox ItemsSource="{Binding ServingUnits}"
+                      Text="{Binding IngredientUnit}"
+                      IsEditable="True"
+                      PlaceholderText="Select a unit..."/>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                      CommandParameter="You can input fractional values for boxes that require numeric inputs. Make sure you use a forward slash and there are no spaces between the slash and the numbers (1/2). If typing a mixed number, make sure there is only one space between the whole number and the fraction (1 1/2).">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+          </StackPanel>
+          <!--This information displays if the program could not automatically figure out how many
+          servings were being used in the recipe based off the amount of ingredient. Allows the user
+          to manually add how many servings are being used. Can only appear after "Add ingredient"
+          is pressed but calculating servings used was unsuccessful.-->
+          <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding NeedMoreServingInfo}">
+            <TextBlock FontSize="10" TextWrapping="Wrap" Width="200" HorizontalAlignment="Left">
+              Sorry, the program wasn't able to convert from ingredient units to serving size units.
+              Please provide how many servings of the item chosen are being usedd in this ingredient.
+            </TextBlock>
+            <!--Lets the user know what a serving size is so they don't have to guess or look back.-->
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="Serving size:"/>
+              <TextBlock FontWeight="Bold" Text="{Binding SelectedItem.ServingSize}"/>
+              <TextBlock FontWeight="Bold" Text="{Binding SelectedItem.ServingSizeUnit}"/>
+            </StackPanel>
+            <!--Place for user to input servings used.-->
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBox Text="{Binding DirectServingAmountInput}"/>
+              <TextBlock Text="servings"/>
+            </StackPanel>
+          </StackPanel>
+          <!--Once all the above data is filled in, it will create an Ingredient object and add it to
+          the Ingredients collection that the below ListBox pulls from, thus displaying it-->
+          <Button Command="{Binding AddNewIngredientCommand}">
+            Add Ingredient
+          </Button>
+          <!--Makes the current section invisible and makes the controls for adding instructions visible-->
+          <Button Command="{Binding FromIngredientsToStepsCommand}">
+            Next
+          </Button>
+        </StackPanel>
+        <!--Controls for adding custom nutritional info. Either this control or the
+        controls for adding ingredients are visible. -->
+        <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingCustomNutritionalInfo}">
+          <Border BorderBrush="black" BorderThickness="1" Background="#ACB9DD" MinWidth="300" Padding="15">
+            <StackPanel Orientation="Vertical" Spacing="10">
+              <!--Controls for choosing how to manipulate the nutrition of the selected ingredient-->
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <ComboBox ItemsSource="{Binding NutritionChoices}"
+                        SelectedItem="{Binding NutritionChoice}"
+                        PlaceholderText="Select a choice..."/>
+                <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                        CommandParameter="When replacing nutrition, keep in mind that what you enter will be the nutrition for the whole ingredient, and not the nutrition per serving of the ingredient.">
+                  <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+                </Button>
+              </StackPanel>
+              <!--Visible if choice above was to change nutrition rather than ignore it-->
+              <StackPanel IsVisible="{Binding AddingCustomNutritionChoiceMade}">
+                <!--Visible if adding nutrition based on items-->
+                <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding !AddingCustomNutritionManually}">
+                  <!--Choose group, category, then item first-->
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Group:"/>
+                    <ComboBox ItemsSource="{Binding Supergroups}"
+                              SelectedItem="{Binding SupergroupChoice}"
+                              PlaceholderText="Choose a group..."/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding SupergroupChosen}">
+                    <Label Content="Category:"/>
+                    <ComboBox ItemsSource="{Binding Categories}"
+                              SelectedItem="{Binding CategoryChoice}"
+                              PlaceholderText="Choose a category..."/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding CategoryChosen}">
+                    <Label Content="Item:"/>
+                    <ComboBox ItemsSource="{Binding UniqueItemNames}"
+                              SelectedIndex="{Binding SelectedItemIndex}"
+                              PlaceholderText="Choose an item..."/>
+                  </StackPanel>
+                  <!--Visible if an item was chosen-->
+                  <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding UniqueItemChosen}">
+                    <!--Lets user know how much a serving size is-->
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <TextBlock Text="Serving size:"/>
+                      <TextBlock FontWeight="Bold" Text="{Binding SelectedItem.ServingSize}"/>
+                      <TextBlock FontWeight="Bold" Text="{Binding SelectedItem.ServingSizeUnit}"/>
+                    </StackPanel>
+                    <!--Input for how much it is-->
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <TextBox Text="{Binding DirectServingAmountInput}"/>
+                      <TextBlock Text="servings to add"/>
+                    </StackPanel>
+                    <!--Adds item to list for replacement, but doesn't replace with all items in the list yet-->
+                    <Button Command="{Binding AddNutritonItemToListCommand}">
+                      Add item
+                    </Button>
+                    <!--Display for all the items you added so far-->
+                    <Border BorderBrush="Black" BorderThickness="1.5">
+                      <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                            <TextBlock Classes="TableHeader" Text="Item" Width="160"/>
+                          </Border>
+                          <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                            <TextBlock Classes="TableHeader" Text="Servings" Width="140"/>
+                          </Border>
+                        </StackPanel>
+                          <ItemsControl ItemsSource="{Binding ItemsForNutrition}">
+                            <ItemsControl.Styles>
+                              <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="0"/>
+                              </Style>
+                            </ItemsControl.Styles>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate DataType="{x:Type vm:Ingredient}">
+                                <StackPanel Orientation="Horizontal">
+                                  <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                                    <TextBlock Classes="TableContent" Text="{Binding Name}" Width="160" TextWrapping="Wrap"/>
+                                  </Border>
+                                  <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                                    <TextBlock Classes="TableContent" Text="{Binding ServingsPerRecipe, StringFormat='{}{0:F2}'}" Width="140" TextWrapping="Wrap"/>
+                                  </Border>
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                    <!--Replace nutrition with everything you added so far-->
+                    <Button Command="{Binding ReplaceNutritionWithItemsCommand}">
+                      Finalize changes
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+                <!--Visible if adding item nutrition manually-->
+                <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingCustomNutritionManually}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Calories:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding CaloriesInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Total Fat:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TotalFatInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Saturated Fat:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding SaturatedFatInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Trans Fat:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TransFatInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Cholesterol:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding CholesterolInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Sodium:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding SodiumInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Total Carbohydrates: " Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TotalCarbohydratesInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Dietary Fiber:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding DietaryFiberInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Total Sugars:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TotalSugarsInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Added Sugars:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding AddedSugarsInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Protein:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding ProteinInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Vitamin D:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding VitaminDInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Calcium:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding CalciumInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Iron:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding IronInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Potassium:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding PotassiumInput}"/>
+                  </StackPanel>
+                  <Button Command="{Binding ReplaceNutritionWithManualInputsCommand}">
+                    Finalize changes
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+              <!--Visible if choice was to ignore nutrition.-->
+              <StackPanel IsVisible="{Binding IgnoringNutrition}">
+                <Button Command="{Binding ReplaceNutritionWithNothingCommand}">
+                  Finalize changes
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+      <!--This stackpanel displays after you are finished with adding ingredients in the previous (a button
+      in the previous stackpanel triggers this one to become visible). Has controls for adding instruction
+      steps for the recipe-->
+      <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding AddingInstructions}">
+        <!--ListBox displays all added instructions for the recipe so far-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <Button Command="{Binding FromIngredientsToStepsCommand}">
+            Back
+          </Button>
+          <!--display for instructions added so far. Clickable-->
+          <Border BorderBrush="Black" BorderThickness="1.5">
+            <StackPanel Orientation="Vertical">
+              <StackPanel Orientation="Horizontal">
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Step #" Width="50"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Instructions" Width="300"/>
+                </Border>
+              </StackPanel>
+                <ListBox ItemsSource="{Binding InstructionsToAdd}"
+                         SelectedItem="{Binding SelectedInstruction}"
+                         Height="200">
+                  <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                      <Setter Property="Padding" Value="0"/>
+                    </Style>
+                  </ListBox.Styles>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:Instruction}">
+                      <StackPanel Orientation="Horizontal">
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Text="{Binding StepNumber}" Width="50" />
+                        </Border>
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Text="{Binding StepInstructions}" Width="300" TextWrapping="Wrap" />
+                        </Border>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+          </Border>
+          <!--Oh yeah buttons only appear for these when something is selected-->
+          <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding InstructionSelected}">
+            <Button Command="{Binding MoveInstructionUpCommand}">
+              Move up
+            </Button>
+            <Button Command="{Binding MoveInstructionDownCommand}">
+              Move down
+            </Button>
+            <Button Command="{Binding DeleteInstructionCommand}">
+              Delete
+            </Button>
+          </StackPanel>
+        </StackPanel>
+        <!--Controls for adding the text for your next ingredient-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <StackPanel Orientation="Vertical" Spacing="5" HorizontalAlignment="Left">
+            <Label Width="80" Content="Step details:" HorizontalAlignment="Left"/>
+            <TextBox Width="250" Height="80" TextWrapping="Wrap" Text="{Binding InstructionInput}" HorizontalAlignment="Left"/>
+          </StackPanel>
+          <!--Once the text is written, this button will create an instruction object, which is
+          added to the ListBox below (added to the collection the ListBox references, technically)-->
+          <Button Command="{Binding AddNewInstructionCommand}">
+            Add step
+          </Button>
+          <Button Margin="0,20,0,0" Command="{Binding FromInstructionstoReviewCommand}">
+            Next
+          </Button>
+        </StackPanel>
+      </StackPanel>
+      <!--Final set of controls only visible after adding instructions and ingredients. Gives summary
+      of what has been added and lets user put in the recipe info before saving-->
+      <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding ReviewingNewRecipe}">
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <Button Command="{Binding FromInstructionstoReviewCommand}">
+            Back
+          </Button>
+          <!--Display for everything added so far-->
+          <Border BorderBrush="Black" BorderThickness="1.5">
+            <StackPanel Orientation="Vertical">
+              <StackPanel Orientation="Horizontal">
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Name" Width="80"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Amount" Width="120"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Servings used" Width="100"/>
+                </Border>
+              </StackPanel>
+                <ItemsControl ItemsSource="{Binding IngredientsToAdd}">
+                  <ItemsControl.Styles>
+                    <Style Selector="ListBoxItem">
+                      <Setter Property="Padding" Value="0"/>
+                    </Style>
+                  </ItemsControl.Styles>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:Ingredient}">
+                      <StackPanel Orientation="Horizontal">
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Text="{Binding Name}" Width="80" TextWrapping="Wrap"/>
+                        </Border>
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Width="120">
+                            <TextBlock.Text>
+                              <MultiBinding StringFormat="{}{0:F2} {1}">
+                                <Binding Path="Amount"/>
+                                <Binding Path="Unit"/>
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                        </Border>
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Text="{Binding ServingsPerRecipe, StringFormat='{}{0:F1} servings'}" Width="100" />
+                        </Border>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border BorderBrush="Black" BorderThickness="1.5">
+            <StackPanel Orientation="Vertical">
+              <StackPanel Orientation="Horizontal">
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Step #" Width="58"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Instructions" Width="250"/>
+                </Border>
+              </StackPanel>
+                <ItemsControl ItemsSource="{Binding InstructionsToAdd}">
+                  <ItemsControl.Styles>
+                    <Style Selector="ListBoxItem">
+                      <Setter Property="Padding" Value="0"/>
+                    </Style>
+                  </ItemsControl.Styles>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:Instruction}">
+                      <StackPanel Orientation="Horizontal">
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Text="{Binding StepNumber}" Width="58" />
+                        </Border>
+                        <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                          <TextBlock Classes="TableContent" Text="{Binding StepInstructions}" Width="250" TextWrapping="Wrap" />
+                        </Border>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <!--Displays if viewing/editing a recipe-->
+          <TextBlock IsVisible="{Binding EditingRecipe}" Width="300" TextWrapping="Wrap" FontSize="10">
+            This page allows you to view the ingredients and instructions for this recipe. You can view
+            each section in more detail by using the "Back" buttons in the top left.
+          </TextBlock>
+          <TextBlock IsVisible="{Binding EditingRecipe}" Width="300" TextWrapping="Wrap" FontSize="10">
+            This page also allows you to make changes to the recipe and either save these changes or make a
+            copy of the recipe with the edits performed. To make edits, go to the previous sections and
+            use the provided controls to edit the ingredients or instructions. Changes are not saved until
+            "Make recipe copy" or "Edit recipe" are pressed. To leave without saving changes, change the
+            view in the topmost "Choose an option" display. You cannot change the name of a recipe if
+            editing.
+          </TextBlock>
+          <!--Controls for adding the name of the recipe. Must be unique in recipes.csv or will not write-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Recipe name:"/>
+            <TextBox Width="120" Text="{Binding RecipeNameInput}"/>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}" IsVisible="{Binding !EditingRecipe}"
+                    CommandParameter="filename">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}" IsVisible="{Binding EditingRecipe}"
+                    CommandParameter="You cannot change the name of a recipe if editing. This section is only for adding a new name if making a copy of the recipe.">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+          
+          </StackPanel>
+          <!--Input for how many servings are made when the recipe is followed-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="No. of servings:"/>
+            <TextBox Width="120" Text="{Binding ServingsPerRecipeInput}"/>
+          </StackPanel>
+          <!--If all data is entered correctly, writes the data to recipes.csv and corresponding locations-->
+          <!--Visible if a new recipe-->
+          <Button Classes="Write" Command="{Binding CreateRecipeCommand}" IsVisible="{Binding !EditingRecipe}">
+            Create recipe
+          </Button>
+          <!--Visible if viewing/editing a recipe-->
+          <Button Classes="Write" Command="{Binding CreateRecipeCopyCommand}" IsVisible="{Binding EditingRecipe}">
+            Make recipe copy
+          </Button>
+          <Button Classes="Write" Command="{Binding ReplaceSelectedRecipeWithEditCommand}" IsVisible="{Binding EditingRecipe}">
+            Edit recipe
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+    <!--Controls for viewing an existing recipe-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ViewingRecipe}">
+      <!--Filter-->
+      <StackPanel Orientation="Horizontal" Spacing="5">
+        <Label Content="Filter by name:"/>
+        <TextBox Text="{Binding RecipeNameFilter}" PlaceholderText="Leave blank to omit filter"/>
+      </StackPanel>
+      <!--Button which fills in the ListBox below with data from-->
+      <Button Command="{Binding LoadRecipesCommand}">
+        Load recipes
+      </Button>
+      <StackPanel Orientation="Horizontal" Spacing="20">
+        <!--Where all recipes appear in a ListBox. Options can be selected-->
+        <Border BorderBrush="Black" BorderThickness="1.5">
+          <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Horizontal">
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Name" Width="100"/>
+              </Border>
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Servings per recipe" Width="100" TextWrapping="Wrap"/>
+              </Border>
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Cost of recipe" Width="100" TextWrapping="Wrap"/>
+              </Border>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding RecipesToDisplay}"
+                    SelectedItem="{Binding SelectedRecipe}"
+                    MaxHeight="400">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="0"/>
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:Recipe}">
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Name}" Width="100" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Servings, StringFormat='{}{0:F1} servings'}" Width="100" />
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding CostPerServing, StringFormat='{}{0:C2} per serving'}" Width="100"/>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <Button Classes="Write" Command="{Binding DeleteRecipeCommand}">
+            Delete recipe
+          </Button>
+          <Button Command="{Binding ViewRecipeCommand}">
+            View/Edit recipe
+          </Button>
+        </StackPanel>
+        <!--Recipe nutritional INFO!-->
+        <Border BorderBrush="Black" BorderThickness="1" Padding="4" Background="white" IsVisible="{Binding RecipeSelected}">
+          <StackPanel Orientation="Vertical">
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,0,0,2">
+              <TextBlock Text="Nutrition Facts" FontWeight="Black" FontSize="26"/>
+            </Border>
+            <Border BorderBrush="black" BorderThickness="0,0,0,16" Padding="0,2,0,4">
+              <StackPanel Orientation="Vertical" Spacing="1">
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.ServingsPerUnit, StringFormat='{}{0} servings per recipe'}" FontSize="14" />
+                <TextBlock FontWeight="Black" FontSize="14">
+                  <TextBlock.Text>
+                    <MultiBinding StringFormat="Serving size: {0} {1}">
+                      <Binding Path="SelectedRecipe.RecipeAsItem.ServingSize"/>
+                      <Binding Path="SelectedRecipe.RecipeAsItem.ServingSizeUnit"/>
+                    </MultiBinding>
+                  </TextBlock.Text>
+                </TextBlock>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,8" Padding="0,4,0,4">
+              <StackPanel Orientation="Vertical" Spacing="1">
+                <TextBlock Text="Amount per serving" FontWeight="Black" FontSize="8"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Calories, StringFormat='Calories: {0:0}'}" FontWeight="Black" FontSize="22"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Total Fat" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.TotalFat, StringFormat='{}{0:0}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                <TextBlock Text="Saturated Fat" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.SaturatedFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                <TextBlock Text="Trans Fat" FontStyle="Italic" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.TransFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Cholesterol" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Cholesterol, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Sodium" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Sodium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Total Carbohydrate" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.TotalCarbohydrates, StringFormat='{}{0:0}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                <TextBlock Text="Dietary Fiber" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.DietaryFiber, StringFormat='{}{0:0}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="20,0,0,0">
+                <TextBlock Text="Total Sugars" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.TotalSugars, StringFormat='{}{0:0}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.AddedSugars, StringFormat='Includes {0:0}g Added Sugars'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,16" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Protein" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Protein, StringFormat='{}{0:0}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Vitamin D" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.VitaminD, StringFormat='{}{0:0}mcg'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Calcium" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Calcium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,0.5,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Iron" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Iron, StringFormat='{}{0:F1}mg'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Potassium" FontSize="14"/>
+                <TextBlock Text="{Binding SelectedRecipe.RecipeAsItem.Potassium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

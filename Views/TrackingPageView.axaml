@@ -1,0 +1,703 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:cost_crunchers.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="vm:TrackingPageViewModel"
+             x:Class="cost_crunchers.Views.TrackingPageView">
+  <StackPanel Classes="TopPanel">
+    <!--Box for error messages to pop up if there is an issue with user inputs.-->
+    <Border IsVisible="{Binding ErrorMessageIsVisisble}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#AAAAAA" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="380">
+            <TextBlock Text="Warning" FontWeight="Bold" Foreground="#550000" FontSize="18"/>
+            <Button Command="{Binding DismissErrorCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding ErrorMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Where additional information displays if one of the info icons are clicked-->
+    <Border IsVisible="{Binding InfoMessageIsVisible}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#9D9BAD" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="355">
+            <TextBlock Text="Information" FontWeight="Bold" Foreground="#030055" FontSize="18"/>
+            <Button Command="{Binding DismissInfoCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding InfoMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--ComboBox for selecting which section you want to be visible.-->
+    <StackPanel Orientation="Horizontal" Spacing="5">
+      <Label Classes="TopChoice" Content="Select an option:"/>
+      <ComboBox Classes="TopChoice" 
+              ItemsSource="{Binding PurposeChoices}"
+              SelectedItem="{Binding PurposeChoice}"
+              PlaceholderText="Select an option..."/>
+    </StackPanel>
+    <!--Controls for viewing recipes and items consumed for a single day. Also where you edit data
+    for the day and make other changes-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ViewingSingleDay}">
+      <!--Controls for choosing an account you want to view or input data for-->  
+      <StackPanel Orientation="Horizontal" Spacing="5">
+        <Label Width="80" Content="Account:"/>
+        <ComboBox ItemsSource="{Binding ListOfAccountNames}"
+                  SelectedIndex="{Binding SelectedAccountIndex}"
+                  PlaceholderText="Choose an account..."/>
+        <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                CommandParameter="Entries you add will only be registerd to this account. If open this same day on a new account, nothing will show up. You will have to enter the same data multiple times for it to display on multiple accounts">
+          <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+        </Button>
+      </StackPanel>
+      <!--Controls for choosing the date to view. Only appears after a choice has been made
+      for the account.-->
+      <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding AccountChosen}">
+        <Label Width="80" Content="Date to view: "/>
+        <CalendarDatePicker SelectedDate="{Binding SingleDayChoice}"/>
+      </StackPanel>
+      <!--Controls for viewing the day and making edits/entries. Only appears after an account
+      and date have been chosen.-->
+      <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding SingleDateChosen}">
+        <!--This section is where data about entries on that day are shown, as well as a nutritional
+        summary based on what has been entered (on its own and compared to account goals)-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <!--The TextBlock is the only thing to display if no entries have been made.-->
+          <TextBlock Text="No data entered for this day!" IsVisible="{Binding !DataForChosenDate}"/>
+          <!--If there are entries (Displyaed in the ListBox below), then the following controls
+          will be visible.-->
+          <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding DataForChosenDate}">
+            <!--ListBox will display all entries from the EntriesForSelectedDay collection-->
+            <Border BorderBrush="Black" BorderThickness="1.5">
+              <StackPanel Orientation="Vertical">
+                <StackPanel Orientation="Horizontal">
+                  <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                    <TextBlock Classes="TableHeader" Text="Item name" Width="120"/>
+                  </Border>
+                  <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                    <TextBlock Classes="TableHeader" Text="Time of consumption" Width="100" TextWrapping="Wrap"/>
+                  </Border>
+                  <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                    <TextBlock Classes="TableHeader" Text="Servings consumed" Width="100" TextWrapping="Wrap"/>
+                  </Border>
+                </StackPanel>
+                  <ListBox ItemsSource="{Binding EntriesForSelectedDay}"
+                          SelectedItem="{Binding SelectedEntry}">
+                    <ListBox.Styles>
+                      <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0"/>
+                      </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate DataType="{x:Type vm:PlanningEntry}">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                            <TextBlock Classes="TableContent" Text="{Binding DisplayName}" Width="120" TextWrapping="Wrap"/>
+                          </Border>
+                          <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                            <TextBlock Classes="TableContent" Text="{Binding TimeOfConsumption, StringFormat='{}{0:t}'}" Width="100" TextWrapping="Wrap"/>
+                          </Border>
+                          <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                            <TextBlock Classes="TableContent" Text="{Binding ServingsConsumed, StringFormat={}{0:0} servings}" Width="100" TextWrapping="Wrap"/>
+                          </Border>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+              </StackPanel>
+            </Border>
+            <Button Classes="Write" Command="{Binding DeleteEntryCommand}">
+              Delete entry
+            </Button>
+            <!--Control for the total cost of everything consumed on that day.-->
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="Cost of items consumed:" FontSize="18" FontWeight="Bold"/>
+              <TextBlock Text="{Binding PriceForDay, StringFormat='{}{0:C2}'}"/>
+            </StackPanel>
+            <!--The below pulls from the DailyNutritionDisplay collection,
+            and usually contains two NutritionFact objects, one that just summarizes the
+            day, and another which states how much was consumed in comparison to the
+            need for that day.-->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="4" Background="white">
+              <StackPanel Orientation="Vertical">
+                <Border BorderBrush="Black" BorderThickness="0,0,0,16" Padding="0,0,0,2">
+                  <TextBlock Text="Nutrition Facts" FontWeight="Black" FontSize="26"/>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,8" Padding="0,4,0,4">
+                  <StackPanel Orientation="Vertical" Spacing="1">
+                    <TextBlock Text="Intake for day" FontWeight="Black" FontSize="8"/>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <TextBlock Text="{Binding NutritionForDay.Calories, StringFormat='Calories: {0:0}'}" FontWeight="Black" FontSize="22"/>
+                      <TextBlock Text="{Binding ComparisonNutrition.Calories, StringFormat='({0:P0})'}" FontWeight="Black" FontSize="22"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBlock Text="Total Fat" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.TotalFat, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.TotalFat, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
+                    <TextBlock Text="Saturated Fat" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.SaturatedFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.SaturatedFat, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="Trans Fat" FontStyle="Italic" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.TransFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Cholesterol" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.Cholesterol, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.Cholesterol, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Sodium" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.Sodium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.Sodium, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Total Carbohydrate" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.TotalCarbohydrates, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.TotalCarbohydrates, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="Dietary Fiber" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.DietaryFiber, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.DietaryFiber, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="20,0,0,0">
+                    <TextBlock Text="Total Sugars" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.TotalSugars, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="{Binding NutritionForDay.AddedSugars, StringFormat='Includes {0:0}g Added Sugars'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.AddedSugars, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,16" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Protein" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.Protein, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.Protein, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Vitamin D" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.VitaminD, StringFormat='{}{0:0}mcg'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.VitaminD, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Calcium" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.Calcium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.Calcium, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,0.5,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Iron" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.Iron, StringFormat='{}{0:F1}mg'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.Iron, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Potassium" FontSize="14"/>
+                    <TextBlock Text="{Binding NutritionForDay.Potassium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                    <TextBlock Text="{Binding ComparisonNutrition.Potassium, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+        <!--Controls for adding entries. Should always be visible as long as a chosen date and account
+        have been chosen.-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <!--Controls for checking if what you are adding is an individual item or a recipe-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Choose an option:"/>
+            <ComboBox ItemsSource="{Binding ItemAddChoices}"
+                      SelectedItem="{Binding ItemAddChoice}"
+                      PlaceholderText="Select a choice..."/>
+          </StackPanel>
+          <!--Only visible if a choice was made on whether to add a recipe or item-->
+          <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ItemAddChoiceMade}">
+            <!--Only visible if adding a recipe-->
+            <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding IsRecipeInput}">
+              <!--Displays all recipes, and allows the user to select one-->
+              <Border BorderBrush="Black" BorderThickness="1.5" Width="209" HorizontalAlignment="Left">
+                <StackPanel Orientation="Vertical">
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                      <TextBlock Classes="TableHeader" Text="Recipes" Width="198" />
+                    </Border>
+                  </StackPanel>
+                    <ListBox ItemsSource="{Binding RecipesToDisplay}"
+                             SelectedItem="{Binding SelectedRecipe}">
+                      <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                          <Setter Property="Padding" Value="0"/>
+                        </Style>
+                      </ListBox.Styles>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:Recipe}">
+                          <StackPanel Orientation="Horizontal">
+                            <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                              <TextBlock Classes="TableContent" Text="{Binding Name}" Width="198" TextWrapping="Wrap"/>
+                            </Border>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+              </Border> 
+            </StackPanel>
+            <!--Only visible if adding an item-->
+            <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding !IsRecipeInput}">
+              <!--Add group, category, then item-->
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Content="Group:"/>
+                <ComboBox ItemsSource="{Binding Supergroups}"
+                          SelectedItem="{Binding SupergroupChoice}"
+                          PlaceholderText="Select a group..."/>
+              </StackPanel>  
+              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding SupergroupChosen}">
+                <Label Content="Category:"/>
+                <ComboBox ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding CategoryChoice}"
+                          PlaceholderText="Select a category..."/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding CategoryChosen}">
+                <Label Content="Item:"/>
+                <ComboBox ItemsSource="{Binding UniqueItemNames}"
+                          SelectedIndex="{Binding SelectedItemIndex}"
+                          PlaceholderText="Select an item..."/>
+              </StackPanel>
+            </StackPanel>
+            <!--Only visible once either a recipe or item was seelected-->
+            <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ItemSelectionMade}">
+              <!--Controls for adding the time in the day it was consumed-->
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Content="Time of consumption:"/>
+                <TimePicker SelectedTime="{Binding TimeOfConsumptionInput}"/>
+                <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                        CommandParameter="Two entries cannot have the same item/recipe, time of consumption, and number of servings consumed for the same day. Vary one of these things when adding an entry.">
+                  <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+                </Button>
+              </StackPanel>
+              <!--Info about amount per serving. Only visible if adding an item in case the user doesn't
+              know off the top of their head-->
+              <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !IsRecipeInput}">
+                <TextBlock Text="Serving size:"/>
+                <TextBlock Text="{Binding SelectedItem.ServingSize}" FontWeight="Bold"/>
+                <TextBlock Text="{Binding SelectedItem.ServingSizeUnit}" FontWeight="Bold"/>
+              </StackPanel>
+              <!--Controls for adding how many servings were consumed-->
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Content="Servings consumed:"/>
+                <TextBox Width="120" Text="{Binding ServingsConsumedInput}"/>
+              </StackPanel>
+              <!--Once all data is filled in, pressing this button will add a
+              new PlanningEntry object to EntriesForSelectedDay-->
+              <Button Classes="Write" Command="{Binding AddEntryCommand}">Add entry</Button>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+    <!--Controls for viewing a summary of price and nutritional info based on consumption over
+    multiple days.-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ViewingTimeRange}">
+      <!--Choose the account first to view data for-->
+      <StackPanel Orientation="Horizontal" Spacing="5">
+        <Label Width="80" Content="Account:"/>
+        <ComboBox ItemsSource="{Binding ListOfAccountNames}"
+                  SelectedIndex="{Binding SelectedAccountIndex}"
+                  PlaceholderText="Choose an account..."/>
+      </StackPanel>
+      <!--Once that's done, you can choose the dates-->
+      <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AccountChosen}">
+        <!--choose the starting and ending dates-->
+        <StackPanel Orientation="Horizontal" Spacing="20">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Start date (inclusive):"/>
+            <CalendarDatePicker SelectedDate="{Binding StartingDayChoice}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="End date (inclusive):"/>
+            <CalendarDatePicker SelectedDate="{Binding EndingDayChoice}"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Exclude days with nothing filled in from summary?"/>
+          <CheckBox IsChecked="{Binding ExcludeEmptyDays}"/>
+        </StackPanel>
+        <Button Command="{Binding LoadMultipleDaysCommand}">
+          Load data
+        </Button>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding MultiDayLoaded}">
+        <!--Displays all entries in the range of time selected-->
+        <Border BorderBrush="Black" BorderThickness="1.5">
+          <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Horizontal">
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Item name" Width="120"/>
+              </Border>
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Time of consumption" Width="150" TextWrapping="Wrap"/>
+              </Border>
+              <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                <TextBlock Classes="TableHeader" Text="Servings consumed" Width="100" TextWrapping="Wrap"/>
+              </Border>
+            </StackPanel>
+              <ListBox ItemsSource="{Binding EntriesForSelectedDay}"
+                      SelectedItem="{Binding SelectedEntry}">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:PlanningEntry}">
+                    <StackPanel Orientation="Horizontal">
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding DisplayName}" Width="120" TextWrapping="Wrap"/>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding TimeOfConsumption, StringFormat='{}{0:g}'}" Width="150" TextWrapping="Wrap"/>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding ServingsConsumed, StringFormat={}{0:0} servings}" Width="100" TextWrapping="Wrap"/>
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+          </StackPanel>
+        </Border>
+        <!--Displays the nutritional information average over those days-->
+        <Border BorderBrush="Black" BorderThickness="1" Padding="4" Background="white">
+          <StackPanel Orientation="Vertical">
+            <Border BorderBrush="Black" BorderThickness="0,0,0,16" Padding="0,0,0,2">
+              <StackPanel Orientation="Vertical" Spacing="5">
+                <TextBlock Text="Nutrition Facts" FontWeight="Black" FontSize="26"/>
+                <TextBlock Text="Average daily consumption for given range" FontWeight="Black" FontSize="14" Width="120" TextWrapping="Wrap" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,8" Padding="0,4,0,4">
+              <StackPanel Orientation="Vertical" Spacing="1">
+                <TextBlock Text="Average" FontWeight="Black" FontSize="8"/>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <TextBlock Text="{Binding NutritionForDay.Calories, StringFormat='Calories: {0:0}'}" FontWeight="Black" FontSize="22"/>
+                  <TextBlock Text="{Binding ComparisonNutrition.Calories, StringFormat='({0:P0})'}" FontWeight="Black" FontSize="22"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Text="Total Fat" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.TotalFat, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.TotalFat, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
+                <TextBlock Text="Saturated Fat" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.SaturatedFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.SaturatedFat, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                <TextBlock Text="Trans Fat" FontStyle="Italic" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.TransFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Cholesterol" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.Cholesterol, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.Cholesterol, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Sodium" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.Sodium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.Sodium, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Total Carbohydrate" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.TotalCarbohydrates, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.TotalCarbohydrates, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                <TextBlock Text="Dietary Fiber" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.DietaryFiber, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.DietaryFiber, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="20,0,0,0">
+                <TextBlock Text="Total Sugars" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.TotalSugars, StringFormat='{}{0:0}g'}" FontSize="14"/>
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                <TextBlock Text="{Binding NutritionForDay.AddedSugars, StringFormat='Includes {0:0}g Added Sugars'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.AddedSugars, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,16" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Protein" FontWeight="Bold" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.Protein, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.Protein, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Vitamin D" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.VitaminD, StringFormat='{}{0:0}mcg'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.VitaminD, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Calcium" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.Calcium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.Calcium, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,0.5,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Iron" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.Iron, StringFormat='{}{0:F1}mg'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.Iron, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <TextBlock Text="Potassium" FontSize="14"/>
+                <TextBlock Text="{Binding NutritionForDay.Potassium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                <TextBlock Text="{Binding ComparisonNutrition.Potassium, StringFormat='{}{0:P0}'}" FontSize="14" FontWeight="Bold" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+        <!--Controls for graph and managing it-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <!--For selecting what kind of data to display on the graph-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Data to display:"/>
+            <ComboBox ItemsSource="{Binding DisplayChoices}"
+                      SelectedItem="{Binding DisplayChoice}"
+                      PlaceholderText="Choose an option..."/>
+          </StackPanel>
+          <!--Displays data for each day on a graph depending on the selection above-->
+          <lvc:CartesianChart Series="{Binding Series}" DrawMarginFrame="{Binding DrawMarginFrame}"
+                                    Width="400" Height="300" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+    <!--Controls for adding new accounts, which are necessary for the previous sections, as all
+    entries are bound to specific accounts with different nutritional needs-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding AddingAccount}">
+      <TextBlock Text="Enter nutritional information and either create a new account, submit data for an existing account, or delete an account."/>
+      <!--Displayed on the right is all the existing accounts and buttons, while on the right is where
+      inputs can be made for each section.-->
+      <StackPanel Orientation="Horizontal" Spacing="20">
+        <!--Displayed here are all the existing accounts read from accounts.csv, as well as buttons for
+        adding a new account, editing a selected account, and deleting a selected account (for editing
+        and adding, see other stackpanel in the horizontal orientation)-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <!--Pulls list of NutritionFact objects from ListOfAccounts, which gets it from accounts.csv-->
+          <Border BorderBrush="Black" BorderThickness="1.5">
+            <StackPanel Orientation="Vertical">
+              <StackPanel Orientation="Horizontal">
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Name" Width="100"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Calorie goal" Width="100" TextWrapping="Wrap"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Carb goal" Width="100" TextWrapping="Wrap"/>
+                </Border>
+                <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                  <TextBlock Classes="TableHeader" Text="Protein goal" Width="100" TextWrapping="Wrap"/>
+                </Border>
+              </StackPanel>
+              <ListBox ItemsSource="{Binding ListOfAccounts}"
+                      SelectedItem="{Binding Account}"
+                      Height="200">
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:NutritionFacts}">
+                    <StackPanel Orientation="Horizontal">
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding Name}" Width="100" TextWrapping="Wrap"/>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding Calories, StringFormat='{}{0} calories'}" Width="100" TextWrapping="Wrap"/>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding TotalCarbohydrates, StringFormat='{}{0}g carbs'}" Width="100" TextWrapping="Wrap"/>
+                      </Border>
+                      <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                        <TextBlock Classes="TableContent" Text="{Binding Protein, StringFormat='{}{0}g protein'}" Width="100" TextWrapping="Wrap"/>
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+          </Border>
+          <!--Stackpanel with buttons for interacting with accounts-->
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <!--Creates a new account and adds to ListOfAccounts and accounts.csv based on the
+            data entered on the right-->
+            <Button Command="{Binding CreateNewAccountCommand}">Create account</Button>
+            <!--The below two are only visible if an account in the ListBox is selected. First is
+            for editing, again based on data on the right. The next is for deleting an account.-->
+            <Button Command="{Binding EditAccountCommand}">Edit account</Button>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                    CommandParameter="You cannot change the name of an account once it is created, as the account name is tied to files saved in the program">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+            <Button Command="{Binding DeleteAccountCommand}">Delete account</Button>
+            <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                    CommandParameter="If an account is deleted, then all the data for that account will become inaccessible.">
+              <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+        <!--Stackpanel which contails controls for entering data for each part of a nutritionfact
+        object, used for either making new accounts or editing accounts.-->
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <Button Command="{Binding ClearNutritionInputsCommand}">
+            Clear all inputs
+          </Button>
+          <!--Hopefully you can figure out what each stackpanel is for-->
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <StackPanel Orientation="Vertical" Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Name:"/>
+                <TextBox Width="120" Text="{Binding NewAccountName}"/>
+                <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                        CommandParameter="filename">
+                  <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+                </Button>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Calories:"/>
+                <TextBox Width="120" Text="{Binding CaloriesInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Total fat:"/>
+                <TextBox Width="120" Text="{Binding TotalFatInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Saturated fat:"/>
+                <TextBox Width="120" Text="{Binding SaturatedFatInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Trans fat:"/>
+                <TextBox Width="120" Text="{Binding TransFatInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Cholesterol:"/>
+                <TextBox Width="120" Text="{Binding CholesterolInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Sodium:"/>
+                <TextBox Width="120" Text="{Binding SodiumInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Total carbohydrates:"/>
+                <TextBox Width="120" Text="{Binding TotalCarbohydratesInput}"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Vertical" Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Dietary fiber:"/>
+                <TextBox Width="120" Text="{Binding DietaryFiberInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Total sugar:"/>
+                <TextBox Width="120" Text="{Binding TotalSugarsInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Added sugar:"/>
+                <TextBox Width="120" Text="{Binding AddedSugarsInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Protein:"/>
+                <TextBox Width="120" Text="{Binding ProteinInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Vitamin D:"/>
+                <TextBox Width="120" Text="{Binding VitaminDInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Calcium:"/>
+                <TextBox Width="120" Text="{Binding CalciumInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Iron:"/>
+                <TextBox Width="120" Text="{Binding IronInput}"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Label Width="80" Content="Potassium:"/>
+                <TextBox Width="120" Text="{Binding PotassiumInput}"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

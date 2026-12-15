@@ -1,0 +1,558 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:cost_crunchers.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="vm:ReadPageViewModel"
+             x:Class="cost_crunchers.Views.ReadPageView">
+  <!--Stackpanel which contains everything-->
+  <StackPanel Classes="TopPanel">
+    <!--Box for error messages to pop up if there is an issue with user inputs.-->
+    <Border IsVisible="{Binding ErrorMessageIsVisisble}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#AAAAAA" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="380">
+            <TextBlock Text="Warning" FontWeight="Bold" Foreground="#550000" FontSize="18"/>
+            <Button Command="{Binding DismissErrorCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding ErrorMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Where additional information displays if one of the info icons are clicked-->
+    <Border IsVisible="{Binding InfoMessageIsVisible}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#9D9BAD" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="355">
+            <TextBlock Text="Information" FontWeight="Bold" Foreground="#030055" FontSize="18"/>
+            <Button Command="{Binding DismissInfoCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding InfoMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Controls for choosing whether to view all items or the price points of a specific item-->
+    <StackPanel Orientation="Horizontal" Spacing="5">
+      <Label Classes="TopChoice" Content="New read:"/>
+      <ComboBox Classes="TopChoice" ItemsSource="{Binding InputChoices}"
+                SelectedItem="{Binding InputChoice}"
+                PlaceholderText="Select a choice..."/>
+    </StackPanel>
+    <!--Controls for viewing unique items only (does not include duplicate items acting as price points)-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ViewingUniqueItem}"
+                HorizontalAlignment="Left">
+      <!--Stackpanel which contains controls for filtering options and loading data from the csv-->
+      <StackPanel Orientation="Vertical" Spacing="5">
+        <TextBlock Text="Leave filters blank to omit a filter"/>
+        <!--Filter controls-->
+        <StackPanel Orientation="Horizontal" Spacing="20">
+          <StackPanel Orientation="Vertical" Spacing="10">
+            <!--Controls for filtering by name-->
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Label Content="Name:"/>
+              <TextBox Width="120" Text="{Binding NameFilter}"/>
+              <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                      CommandParameter="Not case sensitive. Only items that contain the string typed into this box will appear.">
+                <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+              </Button>
+            </StackPanel>
+            <!--Controls for filtering by purchase store-->
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Label Content="Store:"/>
+              <ComboBox ItemsSource="{Binding StoreNames}"
+                        SelectedItem="{Binding StoreFilter}"
+                        PlaceholderText="Select a store..."/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Vertical" Spacing="10">
+            <!--Controls for filtering by supergroup.-->
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Label Content="Group:"/>
+              <ComboBox ItemsSource="{Binding Supergroups}"
+                        SelectedItem="{Binding SupergroupFilter}"
+                        PlaceholderText="Select a group..."/>
+            </StackPanel>
+            <!--Controls for filtering by category. Only become visible after choosing a group.-->
+            <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding SupergroupChosen}">
+              <Label Content="Category:"/>
+              <ComboBox ItemsSource="{Binding Categories}"
+                        SelectedItem="{Binding CategoryFilter}"
+                        PlaceholderText="Select a category..."/>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+        <!--Clicking this button loads items into the ListBox below-->
+        <Button Command="{Binding ReadItemsOnClickCommand}">
+          Show results
+        </Button>
+      </StackPanel>
+      <!--Controls for choosing how items read from the csv display-->
+      <StackPanel Orientation="Horizontal" Spacing="5">
+        <Label Content="Sort items by:"/>
+        <ComboBox ItemsSource="{Binding SortingMethods}"
+                  SelectedItem="{Binding ChoiceOfSorting}"
+                  PlaceholderText="Select sorting choice..."/>
+      </StackPanel>
+      <!--Where items loaded from the csv appear. Items in the ListBox are selectable-->
+      <Border BorderBrush="Black" BorderThickness="1.5">
+        <StackPanel Orientation="Vertical">
+          <StackPanel Orientation="Horizontal">
+            <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+              <TextBlock Classes="TableHeader" Text="Name" Width="200"/>
+            </Border>
+            <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+              <TextBlock Classes="TableHeader" Text="Store" Width="100"/>
+            </Border>
+            <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+              <TextBlock Classes="TableHeader" Text="Price" Width="200"/>
+            </Border>
+            <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+              <TextBlock Classes="TableHeader" Text="Category" Width="100"/>
+            </Border>
+            <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+              <StackPanel Orientation="Horizontal" Spacing="3" Width="100">
+                <TextBlock Classes="TableHeader" Text="Image"/>
+                <CheckBox IsChecked="{Binding DisplayImages}"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+            <ListBox ItemsSource="{Binding ItemsDisplayableToDisplay}"
+                    SelectedItem="{Binding SelectedStoredItem}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="0"/>
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:ItemDisplayable}">
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Name}"
+                                 Width="200" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding PurchaseStore}" Width="100" />
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Width="200">
+                        <TextBlock.Text>
+                          <MultiBinding StringFormat="{}{0:C2} per {1} as of {2:d}">
+                            <Binding Path="Price"/>
+                            <Binding Path="PriceType"/>
+                            <Binding Path="PurchaseDate"/>
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <TextBlock Classes="TableContent" Text="{Binding Category}" Width="100" />
+                    </Border>
+                    <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                      <StackPanel Width="100">
+                        <Image Source="{Binding Image}" IsVisible="{Binding $parent[ListBox].DataContext.DisplayImages}"/>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+      </Border>
+      <!--Controls for selecting what to do with selected items. Only visible if ItemsToEdit is true,
+      which only becomes true if an option is actually selected.-->
+      <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ItemsSelected}">
+        <!--Pressing will execute code that removes the selected item from the csv-->
+        <Button Classes="Write" Command="{Binding DeleteSelectedItemCommand}">
+          Delete selected item 
+        </Button>
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Button Classes="Write" Command="{Binding EditSelectedItemCommand}">
+            Edit selected item
+          </Button>
+          <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                  CommandParameter="For more information, see the Add New Item section in the Input tab. Changes are only saved when this button is pressed. To update price information, go to the Add Price Point section in the Input tab. To edit price point information, choose the section for viewing price point data at the top of the screen.">
+            <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+          </Button>
+        </StackPanel>
+      </StackPanel>
+      <!--Controls for making edits to a selected item. Does not include controls for updating price information
+      (see the info button next to the edit button). See the Add New Item section for details on what each of these controls do"-->
+      <StackPanel Orientation="Horizontal" Spacing="20" 
+                  Margin="0,20,0,0" IsVisible="{Binding ItemsSelected}">
+        <StackPanel Orientation="Vertical" Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Name:"/>
+            <TextBox Width="200" Text="{Binding NameInput}"
+                    PlaceholderText="Enter the item name..."/> 
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Purchase Location:"/>
+            <ComboBox ItemsSource="{Binding StoreNames}"
+                      SelectedItem="{Binding PurchaseLocationInput}"
+                      PlaceholderText="Select a store..."/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Label Content="Group:" Width="80"/>
+            <ComboBox ItemsSource="{Binding Supergroups}"
+                      SelectedItem="{Binding SupergroupChoice}"/> 
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5"
+                      IsVisible="{Binding Supergroup2Chosen}">
+            <Label Content="Category:" Width="80"/>
+            <ComboBox ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding CategoryInput}"
+                      PlaceholderText="Select a category..."/>
+          </StackPanel>
+          <Button Command="{Binding SaveImageCommand}">
+            Load an image
+          </Button>
+          <Image Source="{Binding TestImageSource}" Width="200" />
+          <!--This button will take all the inputted data and write it to items.csv in the .exe folder-->
+        </StackPanel>
+        <!--Contains all the controlls for inputting nutritional info for the item-->
+        <Border BorderBrush="Black"
+                BorderThickness="1.5"
+                MaxWidth="400"
+                MinHeight="30"
+                MaxHeight="400"
+                VerticalAlignment="Top">
+          <DockPanel>  
+            <StackPanel Orientation="Horizontal" 
+                        Spacing="10"
+                        Background="#DCECF5"
+                        DockPanel.Dock="Top">
+              <Label Content="Editing nutritional info?" VerticalAlignment="Center" />
+              <CheckBox IsChecked="{Binding AddingNutritionalInfo}"/>
+            </StackPanel>
+            <Border BorderBrush="Black"
+                    BorderThickness="1.5"
+                    IsVisible="{Binding AddingNutritionalInfo}">
+              <ScrollViewer Background="#EBF1F6"
+                            IsVisible="{Binding AddingNutritionalInfo}">
+                <StackPanel Orientation="Vertical" Spacing="10" Margin="10"
+                            IsVisible="{Binding AddingNutritionalInfo}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Servings per"/>
+                    <TextBlock Text="{Binding PriceTypeInput}"
+                               FontWeight="Bold"/>
+                    <TextBlock Text=":"/>
+                    <TextBox Width="70" Text="{Binding ServingsPerUnitInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Serving size:" Classes="Nutrition"/>
+                    <TextBox Width="60" Text="{Binding ServingSizeInput}"/>
+                    <ComboBox ItemsSource="{Binding PriceTypes}"
+                              IsEditable="True"
+                              Text="{Binding ServingSizeUnitInput}"
+                              PlaceholderText="Select a choice..."/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Calories:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding CaloriesInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Total Fat:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TotalFatInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Saturated Fat:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding SaturatedFatInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Trans Fat:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TransFatInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Cholesterol:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding CholesterolInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Sodium:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding SodiumInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Total Carbohydrates: " Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TotalCarbohydratesInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Dietary Fiber:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding DietaryFiberInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Total Sugars:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding TotalSugarsInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Added Sugars:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding AddedSugarsInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Protein:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding ProteinInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Vitamin D:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding VitaminDInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Calcium:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding CalciumInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Iron:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding IronInput}"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Label Content="Potassium:" Classes="Nutrition"/>
+                    <TextBox Width="120" Text="{Binding PotassiumInput}"/>
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+          </DockPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+    <!--Controls for viewing the price trend and information of a single item-->
+    <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding ViewingPricePoints}">
+      <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding MakingSelection}">
+        <!--Controls for choosing the group of an item-->
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Label Content="Group:" Width="100"/>
+          <ComboBox ItemsSource="{Binding Supergroups}"
+                    SelectedItem="{Binding SupergroupChoice}"
+                    PlaceholderText="Select a group..."/>
+        </StackPanel>
+        <!--Controls for choosing the category of an item. Visible once group is chosen-->
+        <StackPanel Orientation="Horizontal" Spacing="5"
+                    IsVisible="{Binding Supergroup2Chosen}">
+          <Label Content="Category:" Width="100"/>
+          <ComboBox ItemsSource="{Binding Categories}"
+                    SelectedItem="{Binding CategoryChoice}"
+                    PlaceholderText="Select a category..."/>
+        </StackPanel>
+        <!--Controls for choosing the item to view price info about. Visible once category is chosen-->
+        <StackPanel Orientation="Horizontal" Spacing="5"
+                    IsVisible="{Binding CategoryChosen}">
+          <Label Content="Item:" Width="100"/>
+          <ComboBox ItemsSource="{Binding UniqueItemNames}"
+                    SelectedIndex="{Binding SelectedItemIndex}"
+                    PlaceholderText="Select an item..."/>
+        </StackPanel>
+      </StackPanel>
+      <!--Where all info about the chosen item displays. Visible only once an item is chosen.-->
+      <StackPanel Orientation="Vertical" Spacing="10" IsVisible="{Binding UniqueItemChosen}">
+        <!--Title (identifying) information-->
+        <StackPanel Orientation="Vertical">
+          <TextBlock Classes="ObjectTitle" Text="{Binding SelectedItemDisplayable.Name}"/>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Purchased from: "/>
+            <TextBlock Text="{Binding SelectedItemDisplayable.PurchaseStore}"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="20">
+          <!--Displays for item image, price points, editing controls, and nutrition info-->
+          <StackPanel Orientation="Vertical" Spacing="10">
+            <Image Width="200" Source="{Binding SelectedItemDisplayable.Image}" DockPanel.Dock="Right"/>
+            <!--Where the price points for the item display-->
+            <Border BorderBrush="Black" BorderThickness="1.5">
+              <StackPanel Orientation="Vertical">
+                <StackPanel Orientation="Horizontal">
+                  <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                    <TextBlock Classes="TableHeader" Text="Cost" Width="150"/>
+                  </Border>
+                  <Border Classes="TableHeader" BorderBrush="Black" BorderThickness="1">
+                    <TextBlock Classes="TableHeader" Text="Purchased" Width="80"/>
+                  </Border>
+                </StackPanel>
+                  <ListBox ItemsSource="{Binding PricePoints}"
+                          SelectedItem="{Binding SelectedPricePoint}">
+                    <ListBox.Styles>
+                      <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0"/>
+                      </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate DataType="{x:Type vm:Item}">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                            <TextBlock Classes="TableContent" Width="150">
+                              <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0:C2} per {1}">
+                                  <Binding Path="Price"/>
+                                  <Binding Path="PriceType"/>
+                                </MultiBinding>
+                              </TextBlock.Text>
+                            </TextBlock>
+                          </Border>
+                          <Border Classes="TableContent" BorderBrush="Black" BorderThickness="0.75">
+                            <TextBlock Classes="TableContent" Text="{Binding PurchaseDate, StringFormat='{}{0:d}'}" Width="80" />
+                          </Border>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+              </StackPanel>
+            </Border>
+            <!--Controls for maniuplating the price points-->
+            <StackPanel IsVisible="{Binding PricePointSelected}" Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Button Classes="Write" Command="{Binding EditSelectedPricePointCommand}">
+                    Edit
+                  </Button>
+                  <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+                      CommandParameter="Changes are not saved until the edit button is pressed. This is only meant to correct mistakes made when adding price points. To update the price of the item, go to the Add Price Points section in the Input tab.">
+                    <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+                  </Button>
+                </StackPanel>
+                <Button Classes="Write" Command="{Binding DeleteSelectedPricePointCommand}">
+                  Delete
+                </Button>
+              </StackPanel>
+              <!--Where editable data displays depending on the price point selected in the ListBox above-->
+              <StackPanel Orientation="Vertical" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Price:"/>
+                  <TextBox Text="{Binding PriceInput}" PlaceholderText="X.XX"/>
+                  <TextBlock Text="per"/>
+                  <TextBlock Text="{Binding PriceTypeInput}" FontWeight="Bold"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Label Content="Purchased:"/>
+                  <CalendarDatePicker SelectedDate="{Binding PurchaseDateTimeInput}"
+                      Width="125"/>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+            <!--NUTRITIONAL INFO for the item-->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="4" Background="white">
+              <StackPanel Orientation="Vertical">
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,0,0,2">
+                  <TextBlock Text="Nutrition Facts" FontWeight="Black" FontSize="26"/>
+                </Border>
+                <Border BorderBrush="black" BorderThickness="0,0,0,16" Padding="0,2,0,4">
+                  <StackPanel Orientation="Vertical" Spacing="1">
+                    <TextBlock Text="{Binding SelectedItem.ServingsPerUnit, StringFormat='{}{0} servings per container'}" FontSize="14" />
+                    <TextBlock FontWeight="Black" FontSize="14">
+                      <TextBlock.Text>
+                        <MultiBinding StringFormat="Serving size: {0} {1}">
+                          <Binding Path="SelectedItem.ServingSize"/>
+                          <Binding Path="SelectedItem.ServingSizeUnit"/>
+                        </MultiBinding>
+                      </TextBlock.Text>
+                    </TextBlock>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,8" Padding="0,4,0,4">
+                  <StackPanel Orientation="Vertical" Spacing="1">
+                    <TextBlock Text="Amount per serving" FontWeight="Black" FontSize="8"/>
+                    <TextBlock Text="{Binding SelectedItem.Calories, StringFormat='Calories: {0:0}'}" FontWeight="Black" FontSize="22"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBlock Text="Total Fat" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.TotalFat, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="2" Margin="10,0,0,0">
+                    <TextBlock Text="Saturated Fat" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.SaturatedFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="Trans Fat" FontStyle="Italic" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.TransFat, StringFormat='{}{0:F1}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Cholesterol" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.Cholesterol, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Sodium" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.Sodium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Total Carbohydrate" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.TotalCarbohydrates, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="Dietary Fiber" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.DietaryFiber, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="20,0,0,0">
+                    <TextBlock Text="Total Sugars" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.TotalSugars, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                    <TextBlock Text="{Binding SelectedItem.AddedSugars, StringFormat='Includes {0:0}g Added Sugars'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,16" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Protein" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.Protein, StringFormat='{}{0:0}g'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Vitamin D" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.VitaminD, StringFormat='{}{0:0}mcg'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Calcium" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.Calcium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,0.5,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Iron" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.Iron, StringFormat='{}{0:F1}mg'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+                <Border BorderBrush="Black" BorderThickness="0,0,0,1" Padding="0,1,0,1">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Potassium" FontSize="14"/>
+                    <TextBlock Text="{Binding SelectedItem.Potassium, StringFormat='{}{0:0}mg'}" FontSize="14"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Orientation="Vertical" Spacing="10">
+            <!--Chart that displays price point data over time. -->
+            <lvc:CartesianChart Series="{Binding Series}" DrawMarginFrame="{Binding DrawMarginFrame}"
+                                Width="400" Height="300" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

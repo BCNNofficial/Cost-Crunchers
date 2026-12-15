@@ -1,0 +1,18 @@
+C:\test\net10.0\win-x64\cost_crunchers.exe
+C:\test\net10.0\win-x64\cost_crunchers.deps.json
+C:\test\net10.0\win-x64\cost_crunchers.runtimeconfig.json
+C:\test\net10.0\win-x64\cost_crunchers.dll
+C:\test\net10.0\win-x64\cost_crunchers.pdb
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.csproj.AssemblyReference.cache
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\Avalonia\Resources.Inputs.cache
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\Avalonia\resources
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.AssemblyInfoInputs.cache
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.AssemblyInfo.cs
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.csproj.CoreCompileInputs.cache
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_cru.899EF0B0.Up2Date
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.dll
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\refint\cost_crunchers.dll
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.pdb
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\cost_crunchers.genruntimeconfig.cache
+C:\Users\evere\OneDrive\Desktop\Things I'm Now Worknig On\food cost program\cost_crunchers\obj\Debug\net10.0\win-x64\ref\cost_crunchers.dll

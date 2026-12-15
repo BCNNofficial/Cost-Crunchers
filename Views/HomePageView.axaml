@@ -1,0 +1,224 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:cost_crunchers.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="vm:HomePageViewModel"
+             x:Class="cost_crunchers.Views.HomePageView">
+  <StackPanel Classes="TopPanel" Orientation="Vertical">
+    <!--Box for error messages to pop up if there is an issue with user inputs.-->
+    <Border IsVisible="{Binding ErrorMessageIsVisisble}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#AAAAAA" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="380">
+            <TextBlock Text="Warning" FontWeight="Bold" Foreground="#550000" FontSize="18"/>
+            <Button Command="{Binding DismissErrorCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding ErrorMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <!--Where additional information displays if one of the info icons are clicked-->
+    <Border IsVisible="{Binding InfoMessageIsVisible}"
+            BorderBrush="Black" BorderThickness="2" Background="White"
+            Width="500" HorizontalAlignment="Left">
+      <StackPanel Orientation="Vertical" Spacing="10">
+        <Border BorderBrush="Black" BorderThickness="0.5" Background="#9D9BAD" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="355">
+            <TextBlock Text="Information" FontWeight="Bold" Foreground="#030055" FontSize="18"/>
+            <Button Command="{Binding DismissInfoCommand}">X</Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer MaxHeight="200">
+          <TextBlock Margin="5" Text="{Binding InfoMessageDisplay}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    
+    <TextBlock Classes="Body">
+      If you encounter any issues during your use of this program, please reach out to BCNN
+      at bcnnofficial@gmail.com so that the issue can be remedied. Thank you in advance for
+      your cooperation and we wish you enjoyment and success in using this program.
+    </TextBlock>
+    <TextBlock Classes="BigHeader">
+      Before You Get Started
+    </TextBlock>
+    <TextBlock Classes="Body">
+      The purpose of this program is to record and track the price and nutritional value of items you
+      purchase from the store and the recipes you create based on user inputs. The program also allows
+      you to track your consumption of these items and recipes over time and can give analytic data
+      to help you meet goals regarding grocery spending and nutrition goals. This program does not
+      give nutritional or financial advice, and acts purely as a tool for tracking the goals one sets
+      for themselves.
+    </TextBlock>
+    <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,15,0,0">
+      <TextBlock FontSize="18">
+        From time to time, you will see icons like the one to the right here:
+      </TextBlock>
+      <Button Classes="Info" Command="{Binding DisplayInformationCommand}"
+              CommandParameter="This is an example of an info box. They always appear at the top of the page, so you may have to scroll up to see what it says. They have information about the purpose of buttons and inputs, as well as guidelines for how to use them, so make sure to click on new info icons when you see them so you are using the program as intended and to its full potential.">
+        <Image Source="avares://cost_crunchers/Assets/info.png" Height="16" />
+      </Button>
+    </StackPanel>
+    <TextBlock Classes="Body">
+      You can click on the icon to trigger an information box to appear at the top of the page
+      (you may need to scroll up to read it). These boxes are important as they contain information
+      about what different inputs and buttons in the program are for and how to make sure your
+      inputs are valid as to avoid errors.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      You will also come across buttons like the one below, which may trigger error messages if
+      not all inputs are filled in correctly. Try pressing the button below to see what these error
+      messages look like (you may have to scroll up again).
+    </TextBlock>
+    <Button Margin="0,15,0,0" Command="{Binding ExampleErrorCommand}">Press me</Button>
+    <TextBlock Classes="Body">
+      A common error is not all inputs being filled in correctly. Assume that all inputs need to be
+      completed unless otherwise specified. You will also see special red buttons like the one below.
+    </TextBlock>
+    <Button Classes="Write" Margin="0,15,0,0" Command="{Binding ExampleErrorCommand}">Press me</Button>
+    <TextBlock Classes="Body">
+      These buttons signify that pressing them will write something to memory. Any changes you
+      make will not be saved unless the button is red. Make sure all your inputs are correct
+      before pressing these red buttons. Most data can be edited later to correct mistakes, but
+      some aspects (such as account and recipe names) cannot be changed later.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Finally, you have probably figured out by now that you can scroll if not everything fits
+      inside the window, either by using the scroll wheel (or an equivalent feature) or by using
+      the scroll bar on the right side of the page. When necessary, you can also scroll horizontally
+      either by using a scroll bar at the bottom of the window or by holding shift while scrolling.
+      Resize the window and try it out for yourself.
+    </TextBlock>
+    <TextBlock Classes="BigHeader">
+      Getting Started
+    </TextBlock>
+    <TextBlock Classes="Body">
+      If you look on the left size of the page, you will see various tabs. Try clicking on the one that
+      reads "Input", then come back to this page to see what you can do here.
+    </TextBlock>
+    <TextBlock Classes="SmallHeader">
+      Input
+    </TextBlock>
+    <TextBlock Classes="Body">
+      This page is where you can add items, which are the building blocks of data in this program.
+      An "item" is anything that can be purchased from the store. An item contains a name and purchase
+      location, a group and category they fall under, price information associted with purchase dates,
+      and nutrition information if the user chooses to add this.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Find a receipt from your last visit to the store and choose an item you want to add. Before you
+      can add the item, you must add the category it falls under and the store you purchased it from.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      In the "New input" section, choose "Add more manage item categories", and follow instructions for
+      adding a category, reading text and using info buttons when you are unsure. You must add a category for
+      the item to fall under, as well as a group that the category itself falls under. If you are adding
+      multiple items, then, make sure to add categories for your items as necessary. Make sure to not be too broad so
+      there are too many items in your categories, but not too specific that you have too many categories
+      to choose from later. Adding categories and groups is important as it is how you will select items
+      later in the program.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Next, in the "New input" section, choose "Add or manage stores", and follow instructions for adding
+      the store that you purchased your item from. Address information is solely to help in differentiating
+      stores with the same name. If you go to two stores with the same name but in different cities, you
+      can include city names, which are appended to the store name automatically. If you are going to stores
+      with the same name in the same city, you will have to differentiate their names manually (by adding
+      address info to the name itself). Otherwise, adding address info is not necessary.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Finally, in the "New input" section, you can select "Add new item" and add all your information, using
+      the categories and stores you just entered. You can also add nutrition information, but this is optioal.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      You may also notice the "Add new price point to existing item" option in the "New input" seciton.
+      When adding an item, you are required to input initial price information and a purchase date. This
+      automatically creates the first price point, but you can use this section to update the price of
+      an item. Each time you update the price, the previous cost on the listed date is saved, and this
+      price information can be viewed and analyzed later in the program. Try to add price points as
+      frequently as possible (even if the price hasn't changed) so you have the most accurate picture of
+      how the price of an item has changed over time.
+    </TextBlock>
+    <TextBlock Classes="SmallHeader">
+      Read
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Once you have data added to your program, you can view and anlyze it. If you want a general overview
+      of all the items you've added, you can click on the "Read" tab and choose "View items" from the "New read"
+      section. You can use the filters to look for a specific item, or you can load the items without any
+      filters to see everything added so far. The items will appear in a list, and you can select items
+      from the list. This opens a section at the bottom of the page where you can edit information and add
+      or change nutrition information.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      If you want to view more information on a sinlge item, including how its price has changed over time,
+      choose "View price points of an item" from the "New read" section and select your item. It will
+      display all enterd price points (in a list and graphed) as well as the item's nutrition info.
+    </TextBlock>
+    <TextBlock Classes="SmallHeader">
+      Recipe
+    </TextBlock>
+    <TextBlock Classes="Body">
+      In addition to adding and viewing data about items, you can also build recipes that use data from
+      each of the items to calculate nutrition info per serving and the price per serving. To make a
+      recipe, click on the "Recipe" tab and choose "Add a new recipe" from the "Choose an option" tab.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      From here, you start by adding the ingredients. This is done by first choosing items to add, then
+      the quantity of each item. The price of the recipe is calculated based on the amount of the item
+      used and the most recent price point entered for the item. The nutrition is calculated based on
+      the item used and number of servings used as well, however you can change the nutrition content
+      of any ingredient when needed (see the info button next to the "Change Nutrition" button).
+    </TextBlock>
+    <TextBlock Classes="Body">
+      After, you can add instructions. This section is just for user convenience if they want to have
+      a complete database of their recipes with instructions. It is not necessary to add instructions
+      and doing so will not affect the price or nutrition of the recipe. After, you can add the recipe
+      name and the number of servings that following the recipe makes, then save it.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      To see all the recipes that have been made, go to the "See existing recipes" section of the
+      "Choose an option" section. This will display all your recipes in a list, which can be
+      selected. When selecting, the nutrition information per serving displays, and you can choose
+      to delete or view the recipe as desired. When viewing the recipe, you can make changes and either
+      save those changes as an edit or make a copy of the recipe.
+    </TextBlock>
+    <TextBlock Classes="SmallHeader">
+      Tracking
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Finally, once you have the items and recipes you want added, you can track your consumption of
+      them over time. This program specifically lets users track consumption under specific accounts,
+      so different people who use the program can independently track their consumption based on what
+      they ate. Then, items or servings of recipes can be added.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      To start, click on the "Tracking" tab and select "Manage accounts" from the "Select an option"
+      section. Each account can differ by its name and the nutrition goals for each category. What
+      you place for each nutrition fact will be the comparison when analyzing data for whether or not
+      goals are being met or limits being reached. Each person is different, so please do your own
+      research to decide what is a personally-acceptable goal/limit for each fact.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Once you have an account you can add data to, go to "View single day" in the "Select an option"
+      section. You must select your account as well as the day you wish to add data for. Once selecting
+      the day, you can start adding either individual items or recipes, choosing the number of servings
+      consumed and the time at which they were consumed. As you add data, the program will give a
+      summary of money's worth of what was consumed as well as the nutritional intake.
+    </TextBlock>
+    <TextBlock Classes="Body">
+      Finally, if you want to view data over a range of time, you can choose "Analysis for time range"
+      from the "Select an option" category. Once choosing the account to view data for and the range
+      of time you want the summary to cover, you can load the data. It will give a list of all things consumed,
+      the average nutrition intake for each day, and the cost/intake for various values charted over
+      time. When deciding on if goals are reliably being met, use all resources and set clear goals
+      for how you plan to meet your financial and nutritional goals.
+    </TextBlock>
+  </StackPanel>
+</UserControl>
