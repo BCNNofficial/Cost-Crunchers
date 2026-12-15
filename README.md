@@ -1,2 +1,15 @@
 # Cost-Crunchers
-A program for recording prices of items and tracking financial and nutritional goals over time.
+The purpose of this program is to record and track the price and nutritional value of items you
+purchase from the store and the recipes you create based on user inputs. The program also allows
+you to track your consumption of these items and recipes over time and can give analytic data
+to help you meet goals regarding grocery spending and nutrition goals. This program does not
+give nutritional or financial advice, and acts purely as a tool for tracking the goals one sets
+for themselves.
+
+A download link to the program itself can be found here:
+https://drive.google.com/drive/folders/1IY0XpYq9Fk2SzR8faxkCloZoQKM2wrX4?usp=drive_link
+
+To use this program, download the zip file and decompress it. Inside, you should find an executable
+file (cost_crunchers.exe), where double-clicking will run the program. You can place the program
+folder wherever is convenient, but do not remove files from the folder, or the executable will not
+work. Instead, make a shortcut of the executable, which can be placed anywhere in your computer.
