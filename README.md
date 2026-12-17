@@ -19,3 +19,5 @@ the first time. If you are worried about the safety of the program, I would reco
 an antivirus software (such as Malwarebytes) and running a scan on the program to make sure there
 are no threats contained within the code. Please reach out to bcnnofficial@gmail.com for any
 questions or concerns.
+
+Made with Avalonia, LiveCharts2, and CommunityToolkit.MVVM
